@@ -10,9 +10,9 @@
 
 | 거부 종류 | 만든 방법 | 오류 메시지 원문 | 원인 확인 | 복구 |
 |---|---|---|---|---|
-| [읽기 거부](#1-읽기-거부) | `chmod u-r secret.txt` | [직접 쓰기] | `id`, `ls -l secret.txt` | `chmod u+r secret.txt` |
-| [실행 거부](#2-실행-거부) | `chmod u-x run.sh` | [직접 쓰기] | `ls -l run.sh`, `echo $?` | `chmod u+x run.sh` |
-| [디렉토리 진입 거부](#3-디렉토리-진입-거부) | `chmod u-x room` | [직접 쓰기] | `ls -ld room`, `namei -l` | `chmod u+x room` |
+| [읽기 거부](#1-읽기-거부) | `chmod u-r secret.txt` | `cat: secret.txt: Permission denied` | `id`, `ls -l secret.txt` | `chmod u+r secret.txt` |
+| [실행 거부](#2-실행-거부) | `chmod u-x run.sh` | `bash: ./run.sh: Permission denied` | `ls -l run.sh`, `echo $?` | `chmod u+x run.sh` |
+| [디렉토리 진입 거부](#3-디렉토리-진입-거부) | `chmod u-x room` | `bash: cd: room: Permission denied` | `ls -ld room`, `namei -l` | `chmod u+x room` |
 
 ## 1. 읽기 거부
 
@@ -54,6 +54,7 @@ secret note
 -->
 
 [직접 쓰기]
+`secret.txt`의 권한이 `--w-r--r--`로, 소유자 자리에 `r`이 없었다. 나는 파일의 소유자라서 소유자 자리만 적용됐고, 기타 자리에 `r`이 있어도 읽을 수 없었다. 소유자도 그룹도 아닌 guestuser는 기타 자리가 적용돼 파일을 읽을 수 있었다.
 
 **복구**
 
@@ -107,7 +108,8 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l run.sh
 - 파일 내용은 그대로인데 결과가 달라진 이유는 무엇인가요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+실행 권한이 있을 때는 계정 이름이 나오고 종료 코드가 0이었다. 권한을 뺀 뒤에는 거부되고 126이 나왔다. 파일 내용은 그대로였고, 달라진 것은 소유자 자리의 `x`가 없어진 것뿐이었다.
 
 **복구**
 
@@ -166,7 +168,8 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo ls -l room/inside.txt
 - 경로의 어느 칸에서 막혔나요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+`inside.txt`의 권한은 `-rw-r--r--`로 읽을 수 있는 상태였다. `namei -l`로 경로를 확인하니 `room`의 권한이 `drw-r-xr-x`로, 소유자 자리에 `x`가 없었다. 파일이 아니라 파일로 가는 길인 `room` 디렉토리에서 막힌 것이다.
 
 **복구**
 
@@ -226,4 +229,9 @@ inside room
 - 어떤 명령어의 어느 글자를 보고 구분했나요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+- **`cat secret.txt`:** `ls -l secret.txt`에서 파일의 소유자 자리에 `r`이 없었다. 파일 권한이 원인이므로 파일에 `r`을 되돌렸다.
+- **`cat room/inside.txt`:** `ls -ld room`에서 디렉토리의 소유자 자리에 `x`가 없었다. 디렉토리 권한이 원인이므로 `room`에 `x`를 되돌렸다.
+
+메시지는 둘 다 `Permission denied`였지만, 파일과 상위 디렉토리의 권한을 각각 확인해 원인을 구분했다.
+

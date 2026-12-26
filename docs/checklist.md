@@ -11,20 +11,20 @@
 
 | 항목 | 확인 명령어 | 결과 |
 |---|---|---|
-| 1. 실습 디렉토리의 소유자가 자기 계정이다 | `ls -ld /srv/practice` | [직접 쓰기] 소유자는 sj_ee_6255 권한은 755  [근거](#1-실습-디렉토리) |
-| 2. devuser는 devteam 소속이다 | `id devuser` | [직접 쓰기] devuser의 groups에 devteam이 있음 [근거](#2-사용자와-그룹) |
-| 3. guestuser는 devteam 소속이 아니다 | `id guestuser` | [직접 쓰기]  guestuser의 groups에 devteam이 있음 [근거](#2-사용자와-그룹) |
-| 4. 새 계정으로 전환된다 | `su - devuser`, `su - guestuser`, `whoami` | [직접 쓰기] [근거](#2-사용자와-그룹) |
-| 5. 삭제 1차: 디렉토리에 쓰기 권한이 있을 때 444 파일 | `rm -f readonly.txt`, `ls -l readonly.txt` | [직접 쓰기] [근거](#3-읽기-전용-파일-삭제-실험) |
-| 6. 삭제 2차: 디렉토리에 쓰기 권한이 없을 때 444 파일 | `chmod u-w /srv/practice`, `rm -f readonly.txt`, `ls -l readonly.txt` | [직접 쓰기] [근거](#3-읽기-전용-파일-삭제-실험) |
-| 7. 실험 뒤 디렉토리 쓰기 권한을 되돌렸다 | `chmod u+w /srv/practice`, `ls -ld /srv/practice` | [직접 쓰기] [근거](#3-읽기-전용-파일-삭제-실험) |
-| 8. 파일과 디렉토리에서 r, w, x의 뜻이 다르다 | `cat`, `echo >>`, `ls`, `touch`, `chmod` | [직접 쓰기] [근거](#4-rwx-권한-대응표) |
-| 9. 공유 디렉토리는 devteam만 접근하게 설정됐다 | `ls -ld /srv/practice/shared` | [직접 쓰기] [근거](#5-공유-디렉토리-그룹-경계) |
-| 10. devuser는 공유 디렉토리를 읽고 쓴다 | `su - devuser` 후 `echo >`, `cat`, `ls -l` | [직접 쓰기] [근거](#5-공유-디렉토리-그룹-경계) |
-| 11. guestuser는 공유 디렉토리에서 거부된다 | `su - guestuser` 후 `cat`, `ls -l`, `touch` | [직접 쓰기] [근거](#5-공유-디렉토리-그룹-경계) |
-| 12. 프로세스마다 실행 계정이 다르다 | `ps -eo user:20,pid,comm \| grep sleep` | [직접 쓰기] [근거](#6-프로세스-실행-계정) |
-| 13. 일반 계정은 root 프로세스를 종료하지 못한다 | `kill <PID>` | [직접 쓰기] [근거](#6-프로세스-실행-계정) |
-| 14. 실습 후 권한이 의도한 상태로 남아 있다 | `ls -l /srv/practice`, `su - devuser` 후 `ls -l /srv/practice/shared` | [직접 쓰기] [근거](#7-실습-후-최종-상태) |
+| 1. 실습 디렉토리의 소유자가 자기 계정이다 | `ls -ld /srv/practice` | 소유자는 `sj_ee_6255`, 권한은 755 [근거](#1-실습-디렉토리) |
+| 2. devuser는 devteam 소속이다 | `id devuser` | devuser의 groups에 devteam이 있음 [근거](#2-사용자와-그룹) |
+| 3. guestuser는 devteam 소속이 아니다 | `id guestuser` | guestuser의 groups에 devteam이 없음 [근거](#2-사용자와-그룹) |
+| 4. 새 계정으로 전환된다 | `su - devuser`, `su - guestuser`, `whoami` | `whoami` 결과가 devuser, guestuser로 바뀜 [근거](#2-사용자와-그룹) |
+| 5. 삭제 1차: 디렉토리에 쓰기 권한이 있을 때 444 파일 | `rm -f readonly.txt`, `ls -l readonly.txt` | 삭제됨. 다시 보니 `No such file or directory` [근거](#3-읽기-전용-파일-삭제-실험) |
+| 6. 삭제 2차: 디렉토리에 쓰기 권한이 없을 때 444 파일 | `chmod u-w /srv/practice`, `rm -f readonly.txt`, `ls -l readonly.txt` | 삭제 거부되어 파일이 남음. `rm: cannot remove 'readonly.txt': Permission denied` [근거](#3-읽기-전용-파일-삭제-실험) |
+| 7. 실험 뒤 디렉토리 쓰기 권한을 되돌렸다 | `chmod u+w /srv/practice`, `ls -ld /srv/practice` | 555에서 755로 돌아옴 [근거](#3-읽기-전용-파일-삭제-실험) |
+| 8. 파일과 디렉토리에서 r, w, x의 뜻이 다르다 | `cat`, `echo >>`, `ls`, `touch`, `chmod` | 파일의 w는 내용 추가, 디렉토리의 w는 안에 파일 만들기로 확인 [근거](#4-rwx-권한-대응표) |
+| 9. 공유 디렉토리는 devteam만 접근하게 설정됐다 | `ls -ld /srv/practice/shared` | `root:devteam`, 권한 2770, 기타 권한 없음 [근거](#5-공유-디렉토리-그룹-경계) |
+| 10. devuser는 공유 디렉토리를 읽고 쓴다 | `su - devuser` 후 `echo >`, `cat`, `ls -l` | 파일 만들기, 읽기, 목록 보기 모두 성공 [근거](#5-공유-디렉토리-그룹-경계) |
+| 11. guestuser는 공유 디렉토리에서 거부된다 | `su - guestuser` 후 `cat`, `ls -l`, `touch` | 읽기, 목록 보기, 파일 만들기 모두 `Permission denied` [근거](#5-공유-디렉토리-그룹-경계) |
+| 12. 프로세스마다 실행 계정이 다르다 | `ps -eo user:20,pid,comm \| grep sleep` | 하나는 `sj_ee_6255`, 하나는 `root`로 실행됨 [근거](#6-프로세스-실행-계정) |
+| 13. 일반 계정은 root 프로세스를 종료하지 못한다 | `kill <PID>` | 종료 거부됨. `Operation not permitted` [근거](#6-프로세스-실행-계정) |
+| 14. 실습 후 권한이 의도한 상태로 남아 있다 | `ls -l /srv/practice`, `su - devuser` 후 `ls -l /srv/practice/shared` | practice 755, shared 2770, readonly.txt 444 [근거](#7-실습-후-최종-상태) |
 
 ## 먼저 알아두면 쉬운 말
 
@@ -160,8 +160,8 @@ logout
 
 | 시도 | 결과 |
 |---|---|
-| 1차. 실습 디렉토리에 읽기 전용 파일을 만들고 삭제해 본다 | [직접 쓰기] |
-| 2차. 같은 이름의 읽기 전용 파일을 다시 만들고, 그 파일이 들어 있는 디렉토리의 쓰기 권한을 제거한 뒤 삭제해 본다 | [직접 쓰기] |
+| 1차. 실습 디렉토리에 읽기 전용 파일을 만들고 삭제해 본다 | 삭제됨. `rm`은 메시지 없이 끝났고, `ls`에서 `No such file or directory`가 나옴 |
+| 2차. 같은 이름의 읽기 전용 파일을 다시 만들고, 그 파일이 들어 있는 디렉토리의 쓰기 권한을 제거한 뒤 삭제해 본다 | 삭제되지 않음. `rm: cannot remove 'readonly.txt': Permission denied`가 나오고 파일이 남아 있음 |
 
 마지막 `ls`에서 `No such file or directory`가 나오면 파일이 지워진 것이고, 파일 정보가 나오면 남아 있는 것이다.
 
@@ -224,7 +224,10 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 - 삭제는 파일 내용을 고치는 일인가요, 디렉토리에 적힌 이름을 고치는 일인가요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+두 시도에서 파일 권한은 둘 다 444(-r--r--r--)로 같았다. 달라진 것은 폴더의 권한이다. 1차 시도 때는 755(drwxr-xr-x)였고, 2차 시도 때는 쓰기 권한이 빠진 555(dr-xr-xr-x)였다.
+
+그래서 1차에서는 파일이 지워졌고, 2차에서는 지워지지 않았다. 파일을 지울 수 있는지 없는지는 파일 권한이 아니라 폴더 권한이 정한다. 삭제는 파일을 실행하는 일이 아니라, 폴더에 적힌 파일 이름을 지우는 쓰기 작업이기 때문이다.
 
 ## 4. rwx 권한 대응표
 
@@ -232,8 +235,8 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 
 | 대상 | r로 할 수 있던 것 | w로 할 수 있던 것 | x로 할 수 있던 것 | 숫자 표기 |
 |---|---|---|---|---|
-| 파일 | [직접 쓰기] | [직접 쓰기] | [직접 쓰기] | [직접 쓰기] |
-| 디렉토리 | [직접 쓰기] | [직접 쓰기] | [직접 쓰기] | [직접 쓰기] |
+| 파일 | 내용 읽기 (`cat`) | 내용 덧붙이기 (`echo >>`) | 직접 실행하기 (`./run.sh`) | 444는 모두 r만, 644는 소유자에게 w 추가, run.sh는 744 |
+| 디렉토리 | 안에 든 이름 목록 보기 (`ls`) | 안에 파일 만들기 (`touch`), 지우기 (`rm`) | 안에 든 파일에 접근하기 (`cat lab/a.txt`) | 444는 r만, 111은 x만, 555는 r과 x, 755는 소유자에게 w 추가 |
 
 **파일에서 확인** (r은 `cat`, w는 `echo >>`)
 
@@ -357,7 +360,11 @@ total 4
 - guestuser를 막은 자리의 값은 얼마인가요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+공유 디렉토리의 권한은 `drwxrws---`이다. 소유자 자리는 `rwx`, 그룹 자리는 `rws`, 기타 자리는 `---`이다.
+
+- **devuser:** `id` 출력의 groups에 devteam이 있어서 그룹 자리가 적용됐고, 읽고 쓸 수 있었다.
+- **guestuser:** 소유자인 root도 아니고 devteam에도 없어서 기타 자리가 적용됐다. 기타 자리의 값은 0이라 읽기, 쓰기, 들어가기가 모두 거부됐다.
 
 ## 6. 프로세스 실행 계정
 
@@ -404,7 +411,10 @@ sj_ee_6255             21394 sleep
 - 이번 실습에서 sudo가 꼭 필요했던 작업은 무엇이었나요?
 -->
 
-[직접 쓰기]
+[직접 쓰기]  
+똑같은 `sleep`이지만 그냥 실행한 것은 내 계정 `sj_ee_6255`로, sudo로 실행한 것은 `root`로 돌고 있었다. 일반 계정은 다른 계정의 프로세스를 종료할 권한이 없어서 `kill`이 `Operation not permitted`로 거부됐다.
+
+sudo로 띄운 프로그램은 관리자 권한으로 움직이므로 실수했을 때 피해가 커진다. 그래서 계정과 그룹 만들기, `/srv` 아래 폴더의 소유자 바꾸기처럼 관리자 권한이 꼭 필요한 작업에만 sudo를 써야 한다.
 
 ## 7. 실습 후 최종 상태
 
