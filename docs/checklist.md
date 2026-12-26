@@ -4,16 +4,16 @@
 
 **읽는 순서:** 점검표에서 결과를 한눈에 보고, 궁금한 행의 "근거"를 누르면 실제 실행 화면으로 간다.
 
-- **실습 환경:** [직접 쓰기]
-- **점검한 날짜:** [직접 쓰기]
+- **실습 환경:** [직접 쓰기] Ubuntu 22.04.5 LTS
+- **점검한 날짜:** [2026.12.26]
 
 ## 점검표
 
 | 항목 | 확인 명령어 | 결과 |
 |---|---|---|
-| 1. 실습 디렉토리의 소유자가 자기 계정이다 | `ls -ld /srv/practice` | [직접 쓰기] [근거](#1-실습-디렉토리) |
-| 2. devuser는 devteam 소속이다 | `id devuser` | [직접 쓰기] [근거](#2-사용자와-그룹) |
-| 3. guestuser는 devteam 소속이 아니다 | `id guestuser` | [직접 쓰기] [근거](#2-사용자와-그룹) |
+| 1. 실습 디렉토리의 소유자가 자기 계정이다 | `ls -ld /srv/practice` | [직접 쓰기] 소유자는 sj_ee_6255 권한은 755  [근거](#1-실습-디렉토리) |
+| 2. devuser는 devteam 소속이다 | `id devuser` | [직접 쓰기] devuser의 groups에 devteam이 있음 [근거](#2-사용자와-그룹) |
+| 3. guestuser는 devteam 소속이 아니다 | `id guestuser` | [직접 쓰기]  guestuser의 groups에 devteam이 있음 [근거](#2-사용자와-그룹) |
 | 4. 새 계정으로 전환된다 | `su - devuser`, `su - guestuser`, `whoami` | [직접 쓰기] [근거](#2-사용자와-그룹) |
 | 5. 삭제 1차: 디렉토리에 쓰기 권한이 있을 때 444 파일 | `rm -f readonly.txt`, `ls -l readonly.txt` | [직접 쓰기] [근거](#3-읽기-전용-파일-삭제-실험) |
 | 6. 삭제 2차: 디렉토리에 쓰기 권한이 없을 때 444 파일 | `chmod u-w /srv/practice`, `rm -f readonly.txt`, `ls -l readonly.txt` | [직접 쓰기] [근거](#3-읽기-전용-파일-삭제-실험) |
@@ -414,10 +414,34 @@ sj_ee_6255             21394 sleep
 
 ```text
 [출력 8-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice /srv/practice/shared
+drwxr-xr-x 5 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 /srv/practice
+drwxrws--- 2 root       devteam    4096 Dec 26 21:25 /srv/practice/shared
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l /srv/practice
+total 24
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:21 lab
+-r--r--r-- 1 sj_ee_6255 sj_ee_6255   18 Dec 26 21:20 readonly.txt
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 room
+-rwxr--r-- 1 sj_ee_6255 sj_ee_6255   19 Dec 26 21:38 run.sh
+-rw-r--r-- 1 sj_ee_6255 sj_ee_6255   12 Dec 26 21:36 secret.txt
+drwxrws--- 2 root       devteam    4096 Dec 26 21:25 shared
 ```
 
 **공유 디렉토리 (devuser로 전환해 확인)**
 
 ```text
 [출력 8-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - devuser
+Password: 
+devuser@GNIA-C202-K06:~$ whoami
+devuser
+devuser@GNIA-C202-K06:~$ ls -ld /srv/practice/shared
+drwxrws--- 2 root devteam 4096 Dec 26 21:25 /srv/practice/shared
+devuser@GNIA-C202-K06:~$ ls -l /srv/practice/shared
+total 4
+-rw-rw-r-- 1 devuser devteam 11 Dec 26 21:25 memo.txt
+devuser@GNIA-C202-K06:~$ cat /srv/practice/shared/memo.txt
+hello team
+devuser@GNIA-C202-K06:~$ exit
+logout
 ```
