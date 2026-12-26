@@ -18,7 +18,6 @@
 |---|---|
 | [계정과 권한 점검 체크리스트](docs/checklist.md) | 산출물 1. 점검표 한 장과 항목별 출력 |
 | [권한 거부 재현과 복구 기록](docs/failure-recovery.md) | 산출물 2. 거부 3종의 원인과 복구 |
-| [계정별 접근 범위](docs/bonus.md) | 보너스. 계정 3개와 디렉토리 2개 비교 |
 
 ## 요구사항별 확인 위치
 
@@ -30,7 +29,6 @@
 | 4. 권한 거부 재현과 복구 | [읽기](docs/failure-recovery.md#1-읽기-거부), [실행](docs/failure-recovery.md#2-실행-거부), [진입](docs/failure-recovery.md#3-디렉토리-진입-거부), [원인 구분](docs/failure-recovery.md#4-같은-메시지-다른-원인) |
 | 5. 프로세스 실행 계정 확인 | [프로세스](docs/checklist.md#6-프로세스-실행-계정) |
 | 6. 점검 체크리스트 정리 | [점검표](docs/checklist.md#점검표) |
-| 보너스. 계정별 접근 범위 | [비교표](docs/bonus.md) |
 
 ## 실습 구성
 
