@@ -75,6 +75,14 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 20:44 /srv/practice
 | `devuser` | 예 | 공유 디렉토리를 쓰는 팀원 |
 | `guestuser` | 아니요 | 접근이 막혀야 하는 외부 계정 |
 
+**계정과 그룹 만들기**
+
+```text
+sj_ee_6255@GNIA-C202-K06:~/4-1$ sudo groupadd -f devteam &&
+> sudo useradd -m -s /bin/bash -G devteam devuser &&
+> sudo useradd -m -s /bin/bash guestuser
+```
+
 **그룹 소속 확인** (`groups=` 뒤에 `devteam`이 있으면 팀원이다)
 
 ```text
