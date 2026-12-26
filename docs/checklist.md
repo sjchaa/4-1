@@ -60,6 +60,11 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 1-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:~/4-1$ sudo mkdir -p /srv/practice &&
+> sudo chown "$(whoami):$(id -gn)" /srv/practice &&
+> chmod 755 /srv/practice &&
+> ls -ld /srv/practice
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 20:44 /srv/practice
 ```
 
 ## 2. 사용자와 그룹
@@ -75,18 +80,78 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 2-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:~/4-1$ id devuser
+uid=1001(devuser) gid=1002(devuser) groups=1002(devuser),1001(devteam)
+sj_ee_6255@GNIA-C202-K06:~/4-1$ id guestuser
+uid=1002(guestuser) gid=1003(guestuser) groups=1003(guestuser)
+sj_ee_6255@GNIA-C202-K06:~/4-1$ getent group devteam
+devteam:x:1001:devuser
 ```
 
 **devuser로 전환** (`whoami`는 지금 어떤 계정인지 보여 준다)
 
 ```text
 [출력 2-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:~/4-1$ su - devuser
+Password: 
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.18.58.1-microsoft-standard-WSL2 x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sat Dec 26 20:59:51 KST 2026
+
+  System load:  0.2                 Processes:             53
+  Usage of /:   0.2% of 1006.85GB   Users logged in:       1
+  Memory usage: 8%                  IPv4 address for eth0: 172.23.0.133
+  Swap usage:   0%
+
+  => /usr/src/linux-headers-6.18.58.1-microsoft-standard-WSL2 is using 100.0%
+     of 96MB
+
+
+This message is shown once a day. To disable it please create the
+/home/devuser/.hushlogin file.
+devuser@GNIA-C202-K06:~$ whoami
+devuser
+devuser@GNIA-C202-K06:~$ exit
+logout
 ```
 
 **guestuser로 전환**
 
 ```text
 [출력 2-3 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:~/4-1$ su - guestuser
+Password: 
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.18.58.1-microsoft-standard-WSL2 x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sat Dec 26 21:02:07 KST 2026
+
+  System load:  0.17                Processes:             51
+  Usage of /:   0.2% of 1006.85GB   Users logged in:       1
+  Memory usage: 8%                  IPv4 address for eth0: 172.23.0.133
+  Swap usage:   0%
+
+  => /usr/src/linux-headers-6.18.58.1-microsoft-standard-WSL2 is using 100.0%
+     of 96MB
+
+ * Canonical Workshop gives developers fast, composable, reproducible, and
+   secure developer environments that are perfect for agentic workflows.
+
+   https://ubuntu.com/workshop
+
+This message is shown once a day. To disable it please create the
+/home/guestuser/.hushlogin file.
+guestuser@GNIA-C202-K06:~$ whoami
+guestuser
+guestuser@GNIA-C202-K06:~$ exit
+logout
 ```
 
 ## 3. 읽기 전용 파일 삭제 실험
@@ -104,18 +169,50 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 3-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:~/4-1$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ whoami
+sj_ee_6255
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "readonly test" > readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 444 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:17 /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
+-r--r--r-- 1 sj_ee_6255 sj_ee_6255 14 Dec 26 21:17 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ rm -f readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+0
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
+ls: cannot access 'readonly.txt': No such file or directory
 ```
 
 **2차 시도**
 
 ```text
 [출력 3-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ whoami
+sj_ee_6255
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "readonly test" > readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 444 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-w /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
+dr-xr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
+-r--r--r-- 1 sj_ee_6255 sj_ee_6255 14 Dec 26 21:18 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ rm -f readonly.txt
+rm: cannot remove 'readonly.txt': Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+1
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
+-r--r--r-- 1 sj_ee_6255 sj_ee_6255 14 Dec 26 21:18 readonly.txt
 ```
 
 **쓰기 권한 되돌리기**
 
 ```text
 [출력 3-3 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+w /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 ```
 
 ### 두 시도의 결과가 달랐던 이유
@@ -142,6 +239,20 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 4-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat readonly.txt
+readonly test
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "add" >> readonly.txt
+bash: readonly.txt: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 644 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "add" >> readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat readonly.txt
+readonly test
+add
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 444 readonly.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
+-r--r--r-- 1 sj_ee_6255 sj_ee_6255 18 Dec 26 21:20 readonly.txt
+
 ```
 
 파일의 x는 `run.sh`로 확인했다. 출력은 [실행 거부 기록](failure-recovery.md#2-실행-거부)에 있다.
@@ -150,6 +261,32 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 4-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ mkdir lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "inside lab" > lab/a.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 444 lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls --color=never lab
+a.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat lab/a.txt
+cat: lab/a.txt: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 111 lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls --color=never lab
+ls: cannot open directory 'lab': Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat lab/a.txt
+inside lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 555 lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls --color=never lab
+a.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat lab/a.txt
+inside lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ touch lab/b.txt
+touch: cannot touch 'lab/b.txt': Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 755 lab
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ touch lab/b.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls --color=never lab
+a.txt  b.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld lab
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:21 lab
 ```
 
 ## 5. 공유 디렉토리 그룹 경계
@@ -160,24 +297,56 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 
 ```text
 [출력 5-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo mkdir -p /srv/practice/shared &&
+> sudo chown root:devteam /srv/practice/shared &&
+> sudo chmod 2770 /srv/practice/shared &&
+> ls -ld /srv/practice/shared
+drwxrws--- 2 root devteam 4096 Dec 26 21:24 /srv/practice/shared
 ```
 
 **devuser로 접근: 성공**
 
 ```text
 [출력 5-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - devuser
+Password: 
+devuser@GNIA-C202-K06:~$ whoami
+devuser
+devuser@GNIA-C202-K06:~$ echo "hello team" > /srv/practice/shared/memo.txt
+devuser@GNIA-C202-K06:~$ cat /srv/practice/shared/memo.txt
+hello team
+devuser@GNIA-C202-K06:~$ ls -l /srv/practice/shared
+total 4
+-rw-rw-r-- 1 devuser devteam 11 Dec 26 21:25 memo.txt
+devuser@GNIA-C202-K06:~$ exit
+logout
 ```
 
 **guestuser로 접근: 거부**
 
 ```text
 [출력 5-3 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - guestuser
+Password: 
+guestuser@GNIA-C202-K06:~$ whoami
+guestuser
+guestuser@GNIA-C202-K06:~$ cat /srv/practice/shared/memo.txt
+cat: /srv/practice/shared/memo.txt: Permission denied
+guestuser@GNIA-C202-K06:~$ ls -l /srv/practice/shared
+ls: cannot open directory '/srv/practice/shared': Permission denied
+guestuser@GNIA-C202-K06:~$ touch /srv/practice/shared/memo2.txt
+touch: cannot touch '/srv/practice/shared/memo2.txt': Permission denied
+guestuser@GNIA-C202-K06:~$ exit
+logout
 ```
 
 **거부된 파일이 실제로 생기지 않았는지 devuser로 확인**
 
 ```text
 [출력 5-4 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo -u devuser ls -l /srv/practice/shared
+total 4
+-rw-rw-r-- 1 devuser devteam 11 Dec 26 21:25 memo.txt
 ```
 
 ### 어느 자리가 거부를 만들었나
