@@ -22,12 +22,30 @@
 
 ```text
 [출력 6-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ whoami
+sj_ee_6255
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "secret note" > secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 644 secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat secret.txt
+secret note
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-r secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat secret.txt
+cat: secret.txt: Permission denied
 ```
 
 **원인 확인**
 
 ```text
 [출력 6-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ id
+uid=1000(sj_ee_6255) gid=1000(sj_ee_6255) groups=1000(sj_ee_6255),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev)
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
+drwxr-xr-x 4 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:36 /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l secret.txt
+--w-r--r-- 1 sj_ee_6255 sj_ee_6255 12 Dec 26 21:36 secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo -u guestuser cat secret.txt
+secret note
 ```
 
 <!-- 쓰기 도움말: 이 부분은 제출 화면에 보이지 않습니다. 아래 질문에 답하듯 쓰세요.
@@ -41,6 +59,11 @@
 
 ```text
 [출력 6-3 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+r secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l secret.txt
+-rw-r--r-- 1 sj_ee_6255 sj_ee_6255 12 Dec 26 21:36 secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat secret.txt
+secret note
 ```
 
 ## 2. 실행 거부
@@ -51,12 +74,32 @@
 
 ```text
 [출력 6-4 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ printf '#!/bin/bash\nwhoami\n' > run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 644 run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat run.sh
+#!/bin/bash
+whoami
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+x run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ./run.sh
+sj_ee_6255
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+0
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-x run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ./run.sh
+bash: ./run.sh: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+126
 ```
 
 **원인 확인**
 
 ```text
 [출력 6-5 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
+drwxr-xr-x 4 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:38 /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l run.sh
+-rw-r--r-- 1 sj_ee_6255 sj_ee_6255 19 Dec 26 21:38 run.sh
 ```
 
 <!-- 쓰기 도움말: 이 부분은 제출 화면에 보이지 않습니다. 아래 질문에 답하듯 쓰세요.
@@ -70,6 +113,13 @@
 
 ```text
 [출력 6-6 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+x run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l run.sh
+-rwxr--r-- 1 sj_ee_6255 sj_ee_6255 19 Dec 26 21:38 run.sh
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ./run.sh
+sj_ee_6255
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+0
 ```
 
 ## 3. 디렉토리 진입 거부
@@ -80,12 +130,35 @@
 
 ```text
 [출력 6-7 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ mkdir room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "inside room" > room/inside.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 644 room/inside.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod 755 room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat room/inside.txt
+inside room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-x room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd room
+bash: cd: room: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat room/inside.txt
+cat: room/inside.txt: Permission denied
 ```
 
 **원인 확인**
 
 ```text
 [출력 6-8 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld room
+drw-r-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ namei -l /srv/practice/room/inside.txt
+f: /srv/practice/room/inside.txt
+drwxr-xr-x root       root       /
+drwxr-xr-x root       root       srv
+drwxr-xr-x sj_ee_6255 sj_ee_6255 practice
+drw-r-xr-x sj_ee_6255 sj_ee_6255 room
+                                 inside.txt - Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo ls -l room/inside.txt
+-rw-r--r-- 1 sj_ee_6255 sj_ee_6255 12 Dec 26 21:39 room/inside.txt
 ```
 
 <!-- 쓰기 도움말: 이 부분은 제출 화면에 보이지 않습니다. 아래 질문에 답하듯 쓰세요.
@@ -99,6 +172,15 @@
 
 ```text
 [출력 6-9 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+x room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld room
+drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd room
+sj_ee_6255@GNIA-C202-K06:/srv/practice/room$ pwd
+/srv/practice/room
+sj_ee_6255@GNIA-C202-K06:/srv/practice/room$ cd /srv/practice
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat room/inside.txt
+inside room
 ```
 
 ## 4. 같은 메시지, 다른 원인
@@ -107,6 +189,24 @@
 
 ```text
 [출력 6-10 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-r secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u-x room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat secret.txt
+cat: secret.txt: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat room/inside.txt
+cat: room/inside.txt: Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l secret.txt
+--w-r--r-- 1 sj_ee_6255 sj_ee_6255 12 Dec 26 21:36 secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld room
+drw-r-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+r secret.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+x room
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l room/inside.txt
+-rw-r--r-- 1 sj_ee_6255 sj_ee_6255 12 Dec 26 21:39 room/inside.txt
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat secret.txt
+secret note
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat room/inside.txt
+inside room
 ```
 
 ### 점검 절차
