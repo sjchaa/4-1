@@ -367,12 +367,32 @@ total 4
 
 ```text
 [출력 7-1 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo -v
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sleep 300 &
+[1] 21223
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo sleep 300 &
+[2] 21226
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ sleep 1
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ps -eo user:20,pid,comm | grep sleep
+sj_ee_6255             21223 sleep
+root                   21231 sleep
 ```
 
 **일반 계정으로 root의 sleep 종료 시도: 거부**
 
 ```text
 [출력 7-2 붙여넣기]
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ROOT_PID=$(pgrep -u root -x sleep)
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "$ROOT_PID"
+21231
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ kill $ROOT_PID
+bash: kill: (21231) - Operation not permitted
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
+1
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ps -eo user:20,pid,comm | grep sleep
+sj_ee_6255             21223 sleep
+root                   21231 sleep
+sj_ee_6255             21394 sleep
 ```
 
 ### 두 프로세스의 차이와 sudo 사용 범위
