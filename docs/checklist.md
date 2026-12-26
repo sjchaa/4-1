@@ -4,7 +4,7 @@
 
 **읽는 순서:** 점검표에서 결과를 한눈에 보고, 궁금한 행의 "근거"를 누르면 실제 실행 화면으로 간다.
 
-- **실습 환경:** [직접 쓰기] Ubuntu 22.04.5 LTS
+- **실습 환경:** Ubuntu 22.04.5 LTS
 - **점검한 날짜:** [2026.12.26]
 
 ## 점검표
@@ -59,7 +59,6 @@ r = 4, w = 2, x = 1  →  rwx = 7, r-x = 5, r-- = 4, --- = 0
 실험할 전용 폴더를 만들고 주인을 내 계정으로 바꿨다. 관리자 권한 없이 실험하기 위해서다. 아래 출력에서 맨 앞의 권한과 소유자 이름을 보면 된다.
 
 ```text
-[출력 1-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:~/4-1$ sudo mkdir -p /srv/practice &&
 > sudo chown "$(whoami):$(id -gn)" /srv/practice &&
 > chmod 755 /srv/practice &&
@@ -79,7 +78,6 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 20:44 /srv/practice
 **그룹 소속 확인** (`groups=` 뒤에 `devteam`이 있으면 팀원이다)
 
 ```text
-[출력 2-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:~/4-1$ id devuser
 uid=1001(devuser) gid=1002(devuser) groups=1002(devuser),1001(devteam)
 sj_ee_6255@GNIA-C202-K06:~/4-1$ id guestuser
@@ -91,7 +89,6 @@ devteam:x:1001:devuser
 **devuser로 전환** (`whoami`는 지금 어떤 계정인지 보여 준다)
 
 ```text
-[출력 2-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:~/4-1$ su - devuser
 Password: 
 Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.18.58.1-microsoft-standard-WSL2 x86_64)
@@ -122,7 +119,6 @@ logout
 **guestuser로 전환**
 
 ```text
-[출력 2-3 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:~/4-1$ su - guestuser
 Password: 
 Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 6.18.58.1-microsoft-standard-WSL2 x86_64)
@@ -168,7 +164,6 @@ logout
 **1차 시도**
 
 ```text
-[출력 3-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:~/4-1$ cd /srv/practice
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ whoami
 sj_ee_6255
@@ -188,7 +183,6 @@ ls: cannot access 'readonly.txt': No such file or directory
 **2차 시도**
 
 ```text
-[출력 3-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ whoami
 sj_ee_6255
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "readonly test" > readonly.txt
@@ -209,7 +203,6 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
 **쓰기 권한 되돌리기**
 
 ```text
-[출력 3-3 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+w /srv/practice
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
 drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
@@ -224,7 +217,7 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 - 삭제는 파일 내용을 고치는 일인가요, 디렉토리에 적힌 이름을 고치는 일인가요?
 -->
 
-[직접 쓰기]  
+
 두 시도에서 파일 권한은 둘 다 444(-r--r--r--)로 같았다. 달라진 것은 폴더의 권한이다. 1차 시도 때는 755(drwxr-xr-x)였고, 2차 시도 때는 쓰기 권한이 빠진 555(dr-xr-xr-x)였다.
 
 그래서 1차에서는 파일이 지워졌고, 2차에서는 지워지지 않았다. 파일을 지울 수 있는지 없는지는 파일 권한이 아니라 폴더 권한이 정한다. 삭제는 파일을 실행하는 일이 아니라, 폴더에 적힌 파일 이름을 지우는 쓰기 작업이기 때문이다.
@@ -241,7 +234,6 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 **파일에서 확인** (r은 `cat`, w는 `echo >>`)
 
 ```text
-[출력 4-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ cat readonly.txt
 readonly test
@@ -263,7 +255,6 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
 **디렉토리에서 확인** (r은 `ls`, w는 `touch`, x는 안의 파일 `cat`)
 
 ```text
-[출력 4-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ cd /srv/practice
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ mkdir lab
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "inside lab" > lab/a.txt
@@ -299,7 +290,6 @@ drwxr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:21 lab
 **설정** (`root:devteam`, 2770)
 
 ```text
-[출력 5-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo mkdir -p /srv/practice/shared &&
 > sudo chown root:devteam /srv/practice/shared &&
 > sudo chmod 2770 /srv/practice/shared &&
@@ -310,7 +300,6 @@ drwxrws--- 2 root devteam 4096 Dec 26 21:24 /srv/practice/shared
 **devuser로 접근: 성공**
 
 ```text
-[출력 5-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - devuser
 Password: 
 devuser@GNIA-C202-K06:~$ whoami
@@ -328,7 +317,6 @@ logout
 **guestuser로 접근: 거부**
 
 ```text
-[출력 5-3 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - guestuser
 Password: 
 guestuser@GNIA-C202-K06:~$ whoami
@@ -346,7 +334,6 @@ logout
 **거부된 파일이 실제로 생기지 않았는지 devuser로 확인**
 
 ```text
-[출력 5-4 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo -u devuser ls -l /srv/practice/shared
 total 4
 -rw-rw-r-- 1 devuser devteam 11 Dec 26 21:25 memo.txt
@@ -360,7 +347,7 @@ total 4
 - guestuser를 막은 자리의 값은 얼마인가요?
 -->
 
-[직접 쓰기]  
+
 공유 디렉토리의 권한은 `drwxrws---`이다. 소유자 자리는 `rwx`, 그룹 자리는 `rws`, 기타 자리는 `---`이다.
 
 - **devuser:** `id` 출력의 groups에 devteam이 있어서 그룹 자리가 적용됐고, 읽고 쓸 수 있었다.
@@ -373,7 +360,6 @@ total 4
 **자기 계정의 sleep과 sudo로 띄운 sleep**
 
 ```text
-[출력 7-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo -v
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ sleep 300 &
 [1] 21223
@@ -388,7 +374,6 @@ root                   21231 sleep
 **일반 계정으로 root의 sleep 종료 시도: 거부**
 
 ```text
-[출력 7-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ROOT_PID=$(pgrep -u root -x sleep)
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "$ROOT_PID"
 21231
@@ -411,7 +396,7 @@ sj_ee_6255             21394 sleep
 - 이번 실습에서 sudo가 꼭 필요했던 작업은 무엇이었나요?
 -->
 
-[직접 쓰기]  
+
 똑같은 `sleep`이지만 그냥 실행한 것은 내 계정 `sj_ee_6255`로, sudo로 실행한 것은 `root`로 돌고 있었다. 일반 계정은 다른 계정의 프로세스를 종료할 권한이 없어서 `kill`이 `Operation not permitted`로 거부됐다.
 
 sudo로 띄운 프로그램은 관리자 권한으로 움직이므로 실수했을 때 피해가 커진다. 그래서 계정과 그룹 만들기, `/srv` 아래 폴더의 소유자 바꾸기처럼 관리자 권한이 꼭 필요한 작업에만 sudo를 써야 한다.
@@ -423,7 +408,6 @@ sudo로 띄운 프로그램은 관리자 권한으로 움직이므로 실수했�
 **실습 디렉토리**
 
 ```text
-[출력 8-1 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice /srv/practice/shared
 drwxr-xr-x 5 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:39 /srv/practice
 drwxrws--- 2 root       devteam    4096 Dec 26 21:25 /srv/practice/shared
@@ -440,7 +424,6 @@ drwxrws--- 2 root       devteam    4096 Dec 26 21:25 shared
 **공유 디렉토리 (devuser로 전환해 확인)**
 
 ```text
-[출력 8-2 붙여넣기]
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ su - devuser
 Password: 
 devuser@GNIA-C202-K06:~$ whoami
