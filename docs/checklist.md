@@ -1,6 +1,6 @@
 # 계정과 권한 점검 체크리스트
 
-여러 사람이 함께 쓰는 서버에서 **누가 무엇을 할 수 있는지** 직접 확인한 기록입니다.실습용 디렉토리 `/srv/practice`를 만들고, 계정을 바꿔 가며 되는 일과 막히는 일을 비교했습니다.
+여러 사람이 함께 쓰는 서버에서 **누가 무엇을 할 수 있는지** 직접 확인한 기록입니다. 실습용 디렉토리 `/srv/practice`를 만들고, 계정을 바꿔 가며 되는 일과 막히는 일을 비교했습니다.
 
 **읽는 순서:** 먼저 점검표에서 결과를 봅니다. 더 알고 싶은 줄의 "근거"를 누르면 실제 실행 화면으로 이동합니다.
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | 1. 실습 디렉토리의 주인이 나인가 | `ls -ld /srv/practice` | 주인은 `sj_ee_6255`(나), 권한은 755 [근거](#1-실습-디렉토리) |
 | 2. devuser가 devteam 그룹에 있는가 | `id devuser` | 있음 [근거](#2-사용자와-그룹) |
-| 3. guestuser가 devteam 그룹에 없는가 | `id guestuser` | 없음 [근거](#2-사용자와-그룹) |
+| 3. guestuser가 devteam 그룹에 `없는가 | `id guestuser` | 없음 [근거](#2-사용자와-그룹) |
 | 4. 계정이 잘 바뀌는가 | `su - devuser`, `su - guestuser`, `whoami` | `whoami`에 `devuser`, `guestuser`가 나옴 [근거](#2-사용자와-그룹) |
 | 5. 디렉토리에 쓰기 권한이 **있을 때** 읽기 전용(444) 파일이 지워지는가 | `rm -f readonly.txt`, `ls -l readonly.txt` | 지워짐. 다시 찾으니 `No such file or directory` [근거](#3-읽기-전용-파일-삭제-실험) |
 | 6. 디렉토리에 쓰기 권한이 **없을 때** 읽기 전용(444) 파일이 지워지는가 | `chmod u-w /srv/practice`, `rm -f readonly.txt`, `ls -l readonly.txt` | 안 지워짐. `rm: cannot remove 'readonly.txt': Permission denied` [근거](#3-읽기-전용-파일-삭제-실험) |
@@ -217,8 +217,8 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt #파일 권한 보기
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ rm -f readonly.txt #묻지 않고 파일 지워버리기
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $? #바로 앞 명령의 결과 번호 보기 0이면 성공
 0
-sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
-ls: cannot access 'readonly.txt': No such file or directory #삭제된 것을 확인할 수 있음
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt #삭제된 것을 확인할 수 있음
+ls: cannot access 'readonly.txt': No such file or directory
 ```
 
 **2차 시도** (디렉토리에 쓰기 권한이 없을 때)
@@ -233,9 +233,9 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld /srv/practice
 dr-xr-xr-x 2 sj_ee_6255 sj_ee_6255 4096 Dec 26 21:18 /srv/practice
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
 -r--r--r-- 1 sj_ee_6255 sj_ee_6255 14 Dec 26 21:18 readonly.txt
-sj_ee_6255@GNIA-C202-K06:/srv/practice$ rm -f readonly.txt
-rm: cannot remove 'readonly.txt': Permission denied #권한이 없어서 안된다는 메시지
-sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $? #위랑 동일한데 1이 나왔으면 실패했다는 뜻
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ rm -f readonly.txt #지우려면 권한이 없어서 안된다는 메시지가 아래에 있음
+rm: cannot remove 'readonly.txt': Permission denied
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $? #1이 나왔으면 실패했다는 뜻
 1
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -l readonly.txt
 -r--r--r-- 1 sj_ee_6255 sj_ee_6255 14 Dec 26 21:18 readonly.txt
@@ -409,7 +409,7 @@ guestuser@GNIA-C202-K06:~$ cat /srv/practice/shared/memo.txt #파일 내용 볼�
 cat: /srv/practice/shared/memo.txt: Permission denied
 guestuser@GNIA-C202-K06:~$ ls -l /srv/practice/shared #어떤 파일이 있는지 볼랬더니 막힘2
 ls: cannot open directory '/srv/practice/shared': Permission denied
-guestuser@GNIA-C202-K06:~$ touch /srv/practice/shared/memo2.txt #빈 파일 만들었는데 막힘3
+guestuser@GNIA-C202-K06:~$ touch /srv/practice/shared/memo2.txt #빈 파일 만들 막힘3
 touch: cannot touch '/srv/practice/shared/memo2.txt': Permission denied
 guestuser@GNIA-C202-K06:~$ exit
 logout
@@ -470,8 +470,8 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo "$ROOT_PID" #저장한 번호 확�
 21231
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ kill $ROOT_PID #저장한 번호 프로그램 끄기했는데 막힘.
 bash: kill: (21231) - Operation not permitted
-sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $?
-1 #0번이 아니라서 실패했다는 뜻
+sj_ee_6255@GNIA-C202-K06:/srv/practice$ echo $? #0번이 아니라서 실패했다는 뜻
+1
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ps -eo user:20,pid,comm | grep sleep 
 sj_ee_6255             21223 sleep
 root                   21231 sleep
