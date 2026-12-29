@@ -173,8 +173,6 @@ sj_ee_6255@GNIA-C202-K06:/srv/practice$ sudo ls -l room/inside.txt
 
 **다시 고치기 (복구)**
 
-**복구**
-
 ```text
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ chmod u+x room
 sj_ee_6255@GNIA-C202-K06:/srv/practice$ ls -ld room
